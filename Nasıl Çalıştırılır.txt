@@ -1,0 +1,3 @@
+sadece "autoclicker.py" dosyasını çalıştırın eğer açılmaz ise "python gerekli kütüphaneler.txt" dosyasındaki 
+kodu cmd de çalıştırın ve kütüphanelerin indirilmesini bekleyin kurulunca "autoclicker.py" dosyasını tekrardan
+çalıştırmayı deneyin çalışacaktır
