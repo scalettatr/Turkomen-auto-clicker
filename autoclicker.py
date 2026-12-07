@@ -10,14 +10,14 @@ from PIL import Image
 
 IS_WINDOWS = sys.platform == "win32"
 
-APP_FOLDER_NAME = "turkomen auto clicker"
+APP_FOLDER_NAME = "Quick Tab"
 
 # Tek yerden yönetilen sürüm bilgisi (arayüz, tepsi ve ayar dosyası)
-APP_VERSION = "v7.1"
+APP_VERSION = "v7.2"
 
 
 def app_data_dir():
-    """Ayarların tutulduğu klasör: %APPDATA%\\turkomen auto clicker"""
+    """Ayarların tutulduğu klasör: %APPDATA%\\Quick Tab"""
     base = os.environ.get("APPDATA") or os.path.expanduser("~")
     folder = os.path.join(base, APP_FOLDER_NAME)
     try:
@@ -535,21 +535,40 @@ ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("dark-blue")
 
 
+# Önceki sürümlerin ayar klasörü adı. YALNIZCA eski ayarları yeni klasöre
+# kopyalamak için kullanılır; arayüzde hiçbir yerde gösterilmez.
+_LEGACY_FOLDER_NAMES = ("turkomen auto clicker",)
+
+
 def migrate_old_config():
-    """Eski sürümün uygulama klasöründeki ayarlar.ini dosyasını yeni konuma taşır."""
+    """Eski konumlardaki ayarlar.ini dosyasını yeni konuma kopyalar (ilk açılışta bir kez).
+
+    Sırayla bakılır: önceki sürümlerin %APPDATA% klasörü, sonra en eski sürümlerin
+    kullandığı uygulama klasörü. Yeni konumda ayar dosyası zaten varsa hiçbir şey yapılmaz.
+    Eski dosyalar silinmez (kullanıcı isterse klasörü kendisi silebilir).
+    """
     if os.path.exists(CONFIG_FILE):
         return
     import shutil
 
+    adaylar = []
     try:
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        for ad in _LEGACY_FOLDER_NAMES:
+            adaylar.append(os.path.join(base, ad, "ayarlar.ini"))
         if getattr(sys, "frozen", False):
-            eski_yol = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "ayarlar.ini")
+            adaylar.append(os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "ayarlar.ini"))
         else:
-            eski_yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayarlar.ini")
-        if os.path.exists(eski_yol):
-            shutil.copyfile(eski_yol, CONFIG_FILE)
+            adaylar.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayarlar.ini"))
     except Exception:
-        pass
+        return
+    for eski_yol in adaylar:
+        try:
+            if os.path.exists(eski_yol):
+                shutil.copyfile(eski_yol, CONFIG_FILE)
+                return
+        except Exception:
+            continue
 
 
 # ---------------------------------------------------------------------------
@@ -1300,7 +1319,7 @@ class SettingsPanel(ctk.CTkToplevel):
                   "settings_title").pack(side="left")
         sub_row = ctk.CTkFrame(self, fg_color="transparent")
         sub_row.pack(pady=(3, 14))
-        ctk.CTkLabel(sub_row, text="Turkomen auto clicker", font=("Segoe UI", 10), text_color="#8a8a8a").pack(side="left")
+        ctk.CTkLabel(sub_row, text="Quick Tab", font=("Segoe UI", 10), text_color="#8a8a8a").pack(side="left")
         ctk.CTkLabel(sub_row, text=f" {APP_VERSION}", font=("Segoe UI", 12, "bold"), text_color="#ff4d4d").pack(side="left")
 
         # Dil seçimi (Türkçe / English): anında uygulanır
@@ -1506,7 +1525,7 @@ class SettingsPanel(ctk.CTkToplevel):
 
 
 # Ana Uygulama (Maksimum Akıcılık ve Sıfır Donma)
-class TurkomenAutoClicker(ctk.CTk):
+class QuickTab(ctk.CTk):
     def __init__(self):
         super().__init__()
 
@@ -1515,7 +1534,7 @@ class TurkomenAutoClicker(ctk.CTk):
 
         self.load_settings()
 
-        self.title("Turkomen auto clicker")
+        self.title("Quick Tab")
         # DİKKAT: "480 x 860" (boşluklu) geçersiz bir geometry metnidir; Tk bunu
         # sessizce yok sayıyordu. Yükseklik, arayüz kurulduktan sonra içeriğe
         # göre (aşağıda) ayarlanır.
@@ -2059,14 +2078,21 @@ class TurkomenAutoClicker(ctk.CTk):
     def setup_ui(self):
         header_container = ctk.CTkFrame(self, fg_color="transparent")
         header_container.pack(fill="x", padx=25, pady=(25, 2))
+        # Başlığı TAM ortalamak için üç sütun: iki yan sütun EŞİT genişlikte
+        # (uniform), ortadaki sütun başlığın kendi genişliğinde. Sağdaki ayarlar
+        # düğmesi yer kaplasa bile başlık pencerenin tam ortasında kalır
+        # (eskiden düğmenin payı kadar sola kayıyordu).
+        header_container.grid_columnconfigure(0, weight=1, uniform="baslik")
+        header_container.grid_columnconfigure(1, weight=0)
+        header_container.grid_columnconfigure(2, weight=1, uniform="baslik")
 
         header_frame = ctk.CTkFrame(header_container, fg_color="transparent")
-        header_frame.pack(side="left", expand=True)
+        header_frame.grid(row=0, column=1)
 
-        title_label = ctk.CTkLabel(header_frame, text="TURKOMEN ", font=("Segoe UI Semibold", 22, "bold"), text_color="#ff1a1a")
+        title_label = ctk.CTkLabel(header_frame, text="QUICK ", font=("Segoe UI Semibold", 22, "bold"), text_color="#ff1a1a")
         title_label.pack(side="left")
 
-        title_sub = ctk.CTkLabel(header_frame, text="AUTO CLICKER", font=("Segoe UI Semibold", 22, "bold"), text_color="#ffffff")
+        title_sub = ctk.CTkLabel(header_frame, text="TAB", font=("Segoe UI Semibold", 22, "bold"), text_color="#ffffff")
         title_sub.pack(side="left")
 
         # Sağ üstteki ayarlar tuşu (sadece dişli simgesi): ayrı ayarlar panelini açar
@@ -2077,7 +2103,7 @@ class TurkomenAutoClicker(ctk.CTk):
             text_color="#ff1a1a", font=("Segoe UI", 17),
             corner_radius=8, command=self.open_settings_panel
         )
-        self.btn_settings.pack(side="right", pady=(2, 0))
+        self.btn_settings.grid(row=0, column=2, sticky="e", pady=(2, 0))
 
         # Sürüm Etiketi
         self.version_label = ctk.CTkLabel(self, text=APP_VERSION, font=("Segoe UI", 13, "bold"), text_color="#c9c9c9")
@@ -2267,7 +2293,7 @@ class TurkomenAutoClicker(ctk.CTk):
 
     def open_official_website(self, icon=None, item=None):
         import webbrowser
-        webbrowser.open("https://auto-clicker.turkomen74.workers.dev/")
+        webbrowser.open("https://quick-tab.turkomen74.workers.dev/")
 
     def show_tray_icon(self):
         """Tepsi ikonunu kurar. Kurulamazsa False döner (pencere gizlenmez)."""
@@ -2289,9 +2315,9 @@ class TurkomenAutoClicker(ctk.CTk):
             # Menü artık işletim sistemi değil, uygulamanın kendi koyu temasıyla çiziliyor.
             if IS_WINDOWS:
                 icon = TrayIcon(
-                    "TurkomenAutoClicker",
+                    "QuickTab",
                     image,
-                    f"Turkomen auto clicker {APP_VERSION}",
+                    f"Quick Tab {APP_VERSION}",
                     None,
                     on_single_click=self._tray_single_click,
                     on_double_click=self._tray_double_click,
@@ -2300,9 +2326,9 @@ class TurkomenAutoClicker(ctk.CTk):
             else:
                 import pystray
                 icon = TrayIcon(
-                    "TurkomenAutoClicker",
+                    "QuickTab",
                     image,
-                    f"Turkomen auto clicker {APP_VERSION}",
+                    f"Quick Tab {APP_VERSION}",
                     pystray.Menu(
                         pystray.MenuItem(_t("tray_back"), self.restore_from_tray),
                         pystray.MenuItem(_t("tray_site"), self.open_official_website),
@@ -2857,5 +2883,5 @@ class TurkomenAutoClicker(ctk.CTk):
 
 
 if __name__ == "__main__":
-    app = TurkomenAutoClicker()
+    app = QuickTab()
     app.mainloop()
