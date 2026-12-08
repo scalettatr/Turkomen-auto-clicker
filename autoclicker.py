@@ -10,14 +10,24 @@ from PIL import Image
 
 IS_WINDOWS = sys.platform == "win32"
 
-APP_FOLDER_NAME = "Quick Tab"
+APP_FOLDER_NAME = "Quick Clicker"
 
 # Tek yerden yönetilen sürüm bilgisi (arayüz, tepsi ve ayar dosyası)
-APP_VERSION = "v7.2"
+APP_VERSION = "v7.3"
+
+# --- TEMA RENKLERİ (başla) ---
+# Uygulamanın tüm vurgu rengi buradan gelir: rengi değiştirmek için yalnızca
+# bu satırları düzenlemek yeterli (arayüzde başka yerde sabit renk yok).
+ACCENT = "#3a3aff"             # ana vurgu: başlık, anahtarlar, çubuklar, seçili düğmeler, kenarlıklar
+ACCENT_HOVER = "#5353ff"       # vurgulu düğmelerin üzerine gelince (daha açık)
+ACCENT_HOVER_SOFT = "#6464ff"  # çubuk (slider) düğmesinin üzerine gelince
+ACCENT_TEXT = "#6d6dff"        # koyu zeminde okunacak açık vurgu yazıları
+ACCENT_DARK_HOVER = "#131324"  # koyu düğmelerin (Sıfırla, tepsi "Çık") üzerine gelince zemin
+# --- TEMA RENKLERİ (bitiş) ---
 
 
 def app_data_dir():
-    """Ayarların tutulduğu klasör: %APPDATA%\\Quick Tab"""
+    """Ayarların tutulduğu klasör: %APPDATA%\\Quick Clicker"""
     base = os.environ.get("APPDATA") or os.path.expanduser("~")
     folder = os.path.join(base, APP_FOLDER_NAME)
     try:
@@ -1167,7 +1177,7 @@ class CustomCPSDialog(ctk.CTkToplevel):
         self.entry = ctk.CTkEntry(
             self, width=220, height=40,
             font=("Segoe UI Semibold", 15),
-            border_color="#ff1a1a", fg_color="#121212", text_color="#ffffff",
+            border_color=ACCENT, fg_color="#121212", text_color="#ffffff",
             corner_radius=6
         )
         self.entry.insert(0, str(current_value))
@@ -1179,7 +1189,7 @@ class CustomCPSDialog(ctk.CTkToplevel):
 
         btn_ok = ctk.CTkButton(
             btn_frame, text=_t("ok"), width=100, height=35,
-            fg_color="#ff1a1a", hover_color="#ff4444", text_color="#ffffff",
+            fg_color=ACCENT, hover_color=ACCENT_HOVER_SOFT, text_color="#ffffff",
             font=("Segoe UI", 12, "bold"), corner_radius=6,
             command=self.on_ok
         )
@@ -1319,8 +1329,8 @@ class SettingsPanel(ctk.CTkToplevel):
                   "settings_title").pack(side="left")
         sub_row = ctk.CTkFrame(self, fg_color="transparent")
         sub_row.pack(pady=(3, 14))
-        ctk.CTkLabel(sub_row, text="Quick Tab", font=("Segoe UI", 10), text_color="#8a8a8a").pack(side="left")
-        ctk.CTkLabel(sub_row, text=f" {APP_VERSION}", font=("Segoe UI", 12, "bold"), text_color="#ff4d4d").pack(side="left")
+        ctk.CTkLabel(sub_row, text="Quick Clicker", font=("Segoe UI", 10), text_color="#8a8a8a").pack(side="left")
+        ctk.CTkLabel(sub_row, text=f" {APP_VERSION}", font=("Segoe UI", 12, "bold"), text_color=ACCENT_TEXT).pack(side="left")
 
         # Dil seçimi (Türkçe / English): anında uygulanır
         lang_box = ctk.CTkFrame(self, fg_color="#121212", corner_radius=8)
@@ -1361,8 +1371,8 @@ class SettingsPanel(ctk.CTkToplevel):
 
         self.btn_reset = ctk.CTkButton(
             reset_box, text=_t("reset_btn"),
-            fg_color="#141414", hover_color="#241313",
-            border_width=1, border_color="#ff1a1a", text_color="#ff4d4d",
+            fg_color="#141414", hover_color=ACCENT_DARK_HOVER,
+            border_width=1, border_color=ACCENT, text_color=ACCENT_TEXT,
             font=("Segoe UI", 12, "bold"), height=40, corner_radius=6,
             command=self.on_reset
         )
@@ -1451,7 +1461,7 @@ class SettingsPanel(ctk.CTkToplevel):
             state["on"] = on
             try:
                 card.configure(fg_color="#101010" if on else card_bg,
-                               border_color="#ff1a1a" if on else card_border)
+                               border_color=ACCENT if on else card_border)
             except Exception:
                 pass
 
@@ -1491,7 +1501,7 @@ class SettingsPanel(ctk.CTkToplevel):
     # -- Dil ----------------------------------------------------------------
     def _paint_language_buttons(self):
         is_tr = getattr(self.app, "language", "tr") != "en"
-        on = dict(fg_color="#ff1a1a", hover_color="#ff3333", text_color="#ffffff")
+        on = dict(fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#ffffff")
         off = dict(fg_color="transparent", hover_color="#1a1a1a", text_color="#777777")
         self.btn_lang_tr.configure(**(on if is_tr else off))
         self.btn_lang_en.configure(**(off if is_tr else on))
@@ -1525,7 +1535,7 @@ class SettingsPanel(ctk.CTkToplevel):
 
 
 # Ana Uygulama (Maksimum Akıcılık ve Sıfır Donma)
-class QuickTab(ctk.CTk):
+class QuickClicker(ctk.CTk):
     def __init__(self):
         super().__init__()
 
@@ -1534,7 +1544,7 @@ class QuickTab(ctk.CTk):
 
         self.load_settings()
 
-        self.title("Quick Tab")
+        self.title("Quick Clicker")
         # DİKKAT: "480 x 860" (boşluklu) geçersiz bir geometry metnidir; Tk bunu
         # sessizce yok sayıyordu. Yükseklik, arayüz kurulduktan sonra içeriğe
         # göre (aşağıda) ayarlanır.
@@ -2089,10 +2099,10 @@ class QuickTab(ctk.CTk):
         header_frame = ctk.CTkFrame(header_container, fg_color="transparent")
         header_frame.grid(row=0, column=1)
 
-        title_label = ctk.CTkLabel(header_frame, text="QUICK ", font=("Segoe UI Semibold", 22, "bold"), text_color="#ff1a1a")
+        title_label = ctk.CTkLabel(header_frame, text="QUICK ", font=("Segoe UI Semibold", 22, "bold"), text_color=ACCENT)
         title_label.pack(side="left")
 
-        title_sub = ctk.CTkLabel(header_frame, text="TAB", font=("Segoe UI Semibold", 22, "bold"), text_color="#ffffff")
+        title_sub = ctk.CTkLabel(header_frame, text="CLICKER", font=("Segoe UI Semibold", 22, "bold"), text_color="#ffffff")
         title_sub.pack(side="left")
 
         # Sağ üstteki ayarlar tuşu (sadece dişli simgesi): ayrı ayarlar panelini açar
@@ -2100,7 +2110,7 @@ class QuickTab(ctk.CTk):
             header_container, text="⚙", width=34, height=34,
             fg_color="#121212", hover_color="#1f1f1f",
             border_width=1, border_color="#2a2a2a",
-            text_color="#ff1a1a", font=("Segoe UI", 17),
+            text_color=ACCENT, font=("Segoe UI", 17),
             corner_radius=8, command=self.open_settings_panel
         )
         self.btn_settings.grid(row=0, column=2, sticky="e", pady=(2, 0))
@@ -2116,8 +2126,8 @@ class QuickTab(ctk.CTk):
         is_hold = (self.mode == "HOLD")
         self.btn_hold = ctk.CTkButton(
             mode_frame, text=_t("hold"),
-            fg_color="#ff1a1a" if is_hold else "transparent",
-            hover_color="#ff3333" if is_hold else "#1a1a1a",
+            fg_color=ACCENT if is_hold else "transparent",
+            hover_color=ACCENT_HOVER if is_hold else "#1a1a1a",
             text_color="#ffffff" if is_hold else "#777777",
             font=("Segoe UI", 12, "bold"), height=42, corner_radius=6,
             command=lambda: self.set_mode("HOLD")
@@ -2126,8 +2136,8 @@ class QuickTab(ctk.CTk):
 
         self.btn_toggle = ctk.CTkButton(
             mode_frame, text=_t("toggle"),
-            fg_color="#ff1a1a" if not is_hold else "transparent",
-            hover_color="#ff3333" if not is_hold else "#1a1a1a",
+            fg_color=ACCENT if not is_hold else "transparent",
+            hover_color=ACCENT_HOVER if not is_hold else "#1a1a1a",
             text_color="#ffffff" if not is_hold else "#777777",
             font=("Segoe UI", 12, "bold"), height=42, corner_radius=6,
             command=lambda: self.set_mode("TOGGLE")
@@ -2139,7 +2149,7 @@ class QuickTab(ctk.CTk):
         switch_frame.pack(fill="x", padx=45, pady=18)
 
         self.sw_left = ctk.CTkSwitch(
-            switch_frame, text=_t("left_click"), progress_color="#ff1a1a",
+            switch_frame, text=_t("left_click"), progress_color=ACCENT,
             button_color="#ffffff", button_hover_color="#dddddd",
             font=("Segoe UI", 12, "bold"), command=self.update_switches
         )
@@ -2148,7 +2158,7 @@ class QuickTab(ctk.CTk):
         else: self.sw_left.deselect()
 
         self.sw_right = ctk.CTkSwitch(
-            switch_frame, text=_t("right_click"), progress_color="#ff1a1a",
+            switch_frame, text=_t("right_click"), progress_color=ACCENT,
             button_color="#ffffff", button_hover_color="#dddddd",
             font=("Segoe UI", 12, "bold"), command=self.update_switches
         )
@@ -2203,7 +2213,7 @@ class QuickTab(ctk.CTk):
         self.lbl_left_cps_title = ctk.CTkLabel(left_cps_box, text=_t("left_cps"), font=("Segoe UI", 11, "bold"), text_color="#666666")
         self.lbl_left_cps_title.pack(pady=(8, 0))
 
-        self.lbl_left_cps = ctk.CTkLabel(left_cps_box, text=str(self.left_cps), font=("Segoe UI Semibold", 22, "bold"), text_color="#ff1a1a", cursor="hand2")
+        self.lbl_left_cps = ctk.CTkLabel(left_cps_box, text=str(self.left_cps), font=("Segoe UI Semibold", 22, "bold"), text_color=ACCENT, cursor="hand2")
         self.lbl_left_cps.pack(pady=0)
         self.lbl_left_cps.bind("<Button-1>", lambda e: self.open_cps_input_dialog("left"))
 
@@ -2211,7 +2221,7 @@ class QuickTab(ctk.CTk):
         # eşit bölüşsün (slider yine fill="x" ile kartın tamamını kaplar)
         self.slider_left_cps = SnapSlider(
             left_cps_box, from_=1, to=100, number_of_steps=99, width=150,
-            button_color="#ff1a1a", button_hover_color="#ff4444", progress_color="#ff1a1a",
+            button_color=ACCENT, button_hover_color=ACCENT_HOVER_SOFT, progress_color=ACCENT,
             command=self.update_left_cps
         )
         self.slider_left_cps.set(self.left_cps)
@@ -2222,13 +2232,13 @@ class QuickTab(ctk.CTk):
         accel_row_left.pack(fill="x", padx=14)
         self.lbl_left_accel_title = ctk.CTkLabel(accel_row_left, text=_t("accel"), font=("Segoe UI", 10, "bold"), text_color="#666666")
         self.lbl_left_accel_title.pack(side="left")
-        self.lbl_left_accel = ctk.CTkLabel(accel_row_left, text=f"%{self.left_accel}", font=("Segoe UI", 10, "bold"), text_color="#ff1a1a")
+        self.lbl_left_accel = ctk.CTkLabel(accel_row_left, text=f"%{self.left_accel}", font=("Segoe UI", 10, "bold"), text_color=ACCENT)
         self.lbl_left_accel.pack(side="right")
 
         # Renkler CPS barıyla birebir aynı olmalı (eski barların kırmızısı)
         self.slider_left_accel = SnapSlider(
             left_cps_box, from_=1, to=100, number_of_steps=99, width=150,
-            button_color="#ff1a1a", button_hover_color="#ff4444", progress_color="#ff1a1a",
+            button_color=ACCENT, button_hover_color=ACCENT_HOVER_SOFT, progress_color=ACCENT,
             command=self.update_left_accel
         )
         self.slider_left_accel.set(self.left_accel)
@@ -2239,13 +2249,13 @@ class QuickTab(ctk.CTk):
         self.lbl_right_cps_title = ctk.CTkLabel(right_cps_box, text=_t("right_cps"), font=("Segoe UI", 11, "bold"), text_color="#666666")
         self.lbl_right_cps_title.pack(pady=(8, 0))
 
-        self.lbl_right_cps = ctk.CTkLabel(right_cps_box, text=str(self.right_cps), font=("Segoe UI Semibold", 22, "bold"), text_color="#ff1a1a", cursor="hand2")
+        self.lbl_right_cps = ctk.CTkLabel(right_cps_box, text=str(self.right_cps), font=("Segoe UI Semibold", 22, "bold"), text_color=ACCENT, cursor="hand2")
         self.lbl_right_cps.pack(pady=0)
         self.lbl_right_cps.bind("<Button-1>", lambda e: self.open_cps_input_dialog("right"))
 
         self.slider_right_cps = SnapSlider(
             right_cps_box, from_=1, to=100, number_of_steps=99, width=150,
-            button_color="#ff1a1a", button_hover_color="#ff4444", progress_color="#ff1a1a",
+            button_color=ACCENT, button_hover_color=ACCENT_HOVER_SOFT, progress_color=ACCENT,
             command=self.update_right_cps
         )
         self.slider_right_cps.set(self.right_cps)
@@ -2256,12 +2266,12 @@ class QuickTab(ctk.CTk):
         accel_row_right.pack(fill="x", padx=14)
         self.lbl_right_accel_title = ctk.CTkLabel(accel_row_right, text=_t("accel"), font=("Segoe UI", 10, "bold"), text_color="#666666")
         self.lbl_right_accel_title.pack(side="left")
-        self.lbl_right_accel = ctk.CTkLabel(accel_row_right, text=f"%{self.right_accel}", font=("Segoe UI", 10, "bold"), text_color="#ff1a1a")
+        self.lbl_right_accel = ctk.CTkLabel(accel_row_right, text=f"%{self.right_accel}", font=("Segoe UI", 10, "bold"), text_color=ACCENT)
         self.lbl_right_accel.pack(side="right")
 
         self.slider_right_accel = SnapSlider(
             right_cps_box, from_=1, to=100, number_of_steps=99, width=150,
-            button_color="#ff1a1a", button_hover_color="#ff4444", progress_color="#ff1a1a",
+            button_color=ACCENT, button_hover_color=ACCENT_HOVER_SOFT, progress_color=ACCENT,
             command=self.update_right_accel
         )
         self.slider_right_accel.set(self.right_accel)
@@ -2293,7 +2303,7 @@ class QuickTab(ctk.CTk):
 
     def open_official_website(self, icon=None, item=None):
         import webbrowser
-        webbrowser.open("https://quick-tab.turkomen74.workers.dev/")
+        webbrowser.open("https://quick-clicker.turkomen74.workers.dev/")
 
     def show_tray_icon(self):
         """Tepsi ikonunu kurar. Kurulamazsa False döner (pencere gizlenmez)."""
@@ -2310,14 +2320,14 @@ class QuickTab(ctk.CTk):
                     image = _open_rgba(logo_path("mouse.ico"), TRAY_IMAGE_SIZE)
                 except Exception:
                     # Logo yok/uyumsuz: tepsi ikonu için düz kırmızı kare (çökme yok)
-                    image = Image.new("RGB", (64, 64), "red")
+                    image = Image.new("RGB", (64, 64), ACCENT)
 
             # Menü artık işletim sistemi değil, uygulamanın kendi koyu temasıyla çiziliyor.
             if IS_WINDOWS:
                 icon = TrayIcon(
-                    "QuickTab",
+                    "QuickClicker",
                     image,
-                    f"Quick Tab {APP_VERSION}",
+                    f"Quick Clicker {APP_VERSION}",
                     None,
                     on_single_click=self._tray_single_click,
                     on_double_click=self._tray_double_click,
@@ -2326,9 +2336,9 @@ class QuickTab(ctk.CTk):
             else:
                 import pystray
                 icon = TrayIcon(
-                    "QuickTab",
+                    "QuickClicker",
                     image,
-                    f"Quick Tab {APP_VERSION}",
+                    f"Quick Clicker {APP_VERSION}",
                     pystray.Menu(
                         pystray.MenuItem(_t("tray_back"), self.restore_from_tray),
                         pystray.MenuItem(_t("tray_site"), self.open_official_website),
@@ -2473,13 +2483,13 @@ class QuickTab(ctk.CTk):
             row.pack(fill="x")
             lbl = tk.Label(
                 row, text=text, bg="#0d0d0d",
-                fg="#ff4d4d" if danger else "#e8e8e8",
+                fg=ACCENT_TEXT if danger else "#e8e8e8",
                 font=("Segoe UI", 10), anchor="w", padx=16, pady=9
             )
             lbl.pack(fill="x")
 
             def on_enter(_e=None):
-                hover = "#241313" if danger else "#1c1c1c"
+                hover = ACCENT_DARK_HOVER if danger else "#1c1c1c"
                 row.configure(bg=hover)
                 lbl.configure(bg=hover)
 
@@ -2678,10 +2688,10 @@ class QuickTab(ctk.CTk):
     def set_mode(self, mode):
         self.mode = mode
         if mode == "HOLD":
-            self.btn_hold.configure(fg_color="#ff1a1a", hover_color="#ff3333", text_color="#ffffff")
+            self.btn_hold.configure(fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#ffffff")
             self.btn_toggle.configure(fg_color="transparent", hover_color="#1a1a1a", text_color="#777777")
         else:
-            self.btn_toggle.configure(fg_color="#ff1a1a", hover_color="#ff3333", text_color="#ffffff")
+            self.btn_toggle.configure(fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#ffffff")
             self.btn_hold.configure(fg_color="transparent", hover_color="#1a1a1a", text_color="#777777")
         # Mod değişirken çalışan tıklama durdurulur: HOLD'dan çıkınca tuş
         # bırakılması artık beklenmediği için tıklama sonsuza kadar sürerdi.
@@ -2735,12 +2745,12 @@ class QuickTab(ctk.CTk):
 
     def listen_left_key(self):
         self.listening_for_left = True
-        self.btn_left_key.configure(text=_t("press_key"), fg_color="#ff1a1a")
+        self.btn_left_key.configure(text=_t("press_key"), fg_color=ACCENT)
         self._ensure_poller()
 
     def listen_right_key(self):
         self.listening_for_right = True
-        self.btn_right_key.configure(text=_t("press_key"), fg_color="#ff1a1a")
+        self.btn_right_key.configure(text=_t("press_key"), fg_color=ACCENT)
         self._ensure_poller()
 
     def _parse_key(self, key):
@@ -2883,5 +2893,5 @@ class QuickTab(ctk.CTk):
 
 
 if __name__ == "__main__":
-    app = QuickTab()
+    app = QuickClicker()
     app.mainloop()
