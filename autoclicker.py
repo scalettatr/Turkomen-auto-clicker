@@ -13,7 +13,10 @@ IS_WINDOWS = sys.platform == "win32"
 APP_FOLDER_NAME = "Quick Clicker"
 
 # Tek yerden yönetilen sürüm bilgisi (arayüz, tepsi ve ayar dosyası)
-APP_VERSION = "v7.3"
+APP_VERSION = "v7.5"
+
+# Sağ üstteki bağış butonunun açtığı adres (varsayılan tarayıcıda yeni sekme)
+DONATE_URL = "https://donate.bynogame.com/scaletta74123"
 
 # --- TEMA RENKLERİ (başla) ---
 # Uygulamanın tüm vurgu rengi buradan gelir: rengi değiştirmek için yalnızca
@@ -201,6 +204,7 @@ _STRINGS = {
         "reset_done": "Varsayılan ayarlar uygulandı",
         "social_title": "Sosyal Medyalar",
         "social_sub": "Sosyal medya hesaplarımıza ulaş.",
+        "donate": "♥ BAĞIŞ YAP",
     },
     "en": {
         "hold": "HOLD",
@@ -232,6 +236,7 @@ _STRINGS = {
         "reset_done": "Default settings applied",
         "social_title": "Social Media",
         "social_sub": "Reach our social media accounts.",
+        "donate": "♥ DONATE",
     },
 }
 
@@ -2105,15 +2110,32 @@ class QuickClicker(ctk.CTk):
         title_sub = ctk.CTkLabel(header_frame, text="CLICKER", font=("Segoe UI Semibold", 22, "bold"), text_color="#ffffff")
         title_sub.pack(side="left")
 
+        # Sağ üst köşe: bağış butonu (solda) + ayarlar tuşu (sağda) yan yana.
+        # İkisi tek çerçevede, başlığın sağındaki sütunda durur; sütun genişliği
+        # yine sol sütunla eşit (uniform) olduğu için başlık TAM ortada kalır.
+        right_group = ctk.CTkFrame(header_container, fg_color="transparent")
+        right_group.grid(row=0, column=2, sticky="e", pady=(2, 0))
+
+        # Bağış butonu: tıklanınca adres varsayılan tarayıcıda YENİ SEKMEDE açılır
+        # (open_url_async ayrı thread'de çalışır, arayüz donmaz; webbrowser modülü
+        # ancak ilk tıklamada yüklenir, açılışa maliyeti yok). Renk: ACCENT (#3a3aff).
+        self.btn_donate = ctk.CTkButton(
+            right_group, text=_t("donate"), width=76, height=34,
+            fg_color=ACCENT, hover_color=ACCENT_HOVER,
+            text_color="#ffffff", font=("Segoe UI", 10, "bold"),
+            corner_radius=8, command=lambda: open_url_async(DONATE_URL)
+        )
+        self.btn_donate.pack(side="left", padx=(0, 6))
+
         # Sağ üstteki ayarlar tuşu (sadece dişli simgesi): ayrı ayarlar panelini açar
         self.btn_settings = ctk.CTkButton(
-            header_container, text="⚙", width=34, height=34,
+            right_group, text="⚙", width=34, height=34,
             fg_color="#121212", hover_color="#1f1f1f",
             border_width=1, border_color="#2a2a2a",
             text_color=ACCENT, font=("Segoe UI", 17),
             corner_radius=8, command=self.open_settings_panel
         )
-        self.btn_settings.grid(row=0, column=2, sticky="e", pady=(2, 0))
+        self.btn_settings.pack(side="left")
 
         # Sürüm Etiketi
         self.version_label = ctk.CTkLabel(self, text=APP_VERSION, font=("Segoe UI", 13, "bold"), text_color="#c9c9c9")
@@ -2284,6 +2306,7 @@ class QuickClicker(ctk.CTk):
             (self.lbl_left_key_title, "left_key_title"), (self.lbl_right_key_title, "right_key_title"),
             (self.lbl_left_cps_title, "left_cps"), (self.lbl_right_cps_title, "right_cps"),
             (self.lbl_left_accel_title, "accel"), (self.lbl_right_accel_title, "accel"),
+            (self.btn_donate, "donate"),
         ]
 
     def check_minimize(self, event):
